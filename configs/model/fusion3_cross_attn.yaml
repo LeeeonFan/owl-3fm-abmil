@@ -1,0 +1,8 @@
+# Three FMs, gated ABMIL per branch, fusion: cross_attn.
+fms: [virchow2, uni2h, hoptimus1]
+adapter: {name: linear, dim: 256, dropout: 0.25}
+aggregator: {name: gated_abmil, hidden: 128, dropout: 0.25}
+fusion: {name: cross_attn, layers: 1, heads: 4, dropout: 0.1}
+patient_pool: {name: mean}
+head: {name: cox, dropout: 0.0}
+contrastive: {enabled: false, dim: 128, temperature: 0.1}

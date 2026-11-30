@@ -1,0 +1,8 @@
+# Baseline: single FM, gated ABMIL, Cox head.
+fms: [virchow2]
+adapter: {name: linear, dim: 256, dropout: 0.25}
+aggregator: {name: gated_abmil, hidden: 128, dropout: 0.25}
+fusion: {name: concat}
+patient_pool: {name: mean}
+head: {name: cox, dropout: 0.0}
+contrastive: {enabled: false, dim: 128, temperature: 0.1}

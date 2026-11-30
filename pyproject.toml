@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathfusion"
+version = "0.1.0"
+description = "Agentic foundation-model fusion for whole-slide image tasks"
+requires-python = ">=3.11"
+# Exact versions are pinned in env/requirements-fir.lock.txt.
+dependencies = [
+    "torch",
+    "numpy",
+    "pandas",
+    "omegaconf",
+    "scikit-learn",
+    "scikit-survival",
+]
+
+[project.optional-dependencies]
+tracking = ["wandb"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "real_data: reads real manifests on the cluster (skipped when files are absent)",
+]

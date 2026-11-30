@@ -1,0 +1,32 @@
+# MIL baseline grid (user, 2026-11-27): gated ABMIL (hidden 128, dropout 0.25), adapter
+# linear 256 (dropout 0.25, model default), NLL 4 bins alpha 0, lr 1e-4 (chosen: the old
+# pipeline's gated ABMIL + adapter at 1e-4 converged in every fold; 3e-5 in smoke2 often
+# ran to epoch 43-48 of 50), wd 1e-2. Ordinary 5-fold CV on the train split (same folds as
+# the linear-probe baseline, paired comparison). Single FMs + three fusions of all three FMs.
+#   python scripts/grid.py write|submit --grid configs/grid/mil_nll.yaml
+search_id: mil
+stage: S1
+experiment: owl_bcr_base
+space: configs/search/space_mil_baseline_nll.yaml
+base_overrides: ["replicate:=mil"]   # the loss comes from the space (losses)
+fms:
+  - virchow2
+  - uni2h
+  - hoptimus1
+  - [virchow2, uni2h, hoptimus1]
+fusions:
+  - {name: concat}
+  - {name: late_mean}
+  - {name: late_learned}
+grid:
+  train.lr: [1.0e-4]
+# GPU memory (measured 2026-11-28, memory-test jobs 6798720-4, fold 0, 1 epoch): process peak
+# per fold at 32 patients/step: 3 FMs 11.36 GiB (PyTorch 11.13 GB = 0.13 + 0.344 x patients),
+# single FMs 3.75-5.4 GB. 3 FMs x 5 folds = 57 GiB does not fit 3g.40gb: run 3 folds at a time
+# (3 x 11.36 = 34.1 GiB = 86% of 39.5 GiB; user accepted 86%, 2026-11-28), folds in waves 3 + 2.
+gpu: nvidia_h100_80gb_hbm3_3g.40gb:1
+parallel_folds: 3
+cpus: 3   # measured 0.4-0.8 CPUs per 3-FM ABMIL fold (memory tests); 3 folds at once, 1 thread each
+# 3-FM time per config (estimate): ~3.5 min/epoch for one fold alone, waves of 3 + 2 folds,
+# longest single-FM ABMIL fold ran 41 epochs -> up to ~5 h.
+time_per_config_min: 360

@@ -1,0 +1,15 @@
+epochs: 50
+min_epochs: 10
+patience: 10              # epochs without val improvement before stopping
+stop_on: loss             # early stopping / epoch selection on val loss (smooth); 'metric' = val C-index (noisy)
+lr: 1.0e-4
+weight_decay: 1.0e-2
+warmup_epochs: 2          # length in epochs, applied per optimizer step
+patients_per_step: 32     # patients per optimizer step (Cox risk set)
+grad_clip: 1.0
+amp: bf16
+aux_loss_weight: 1.0      # losses returned by components (already scaled, e.g. tile_moe balance)
+branch_loss_weight: 0.5   # per-FM supervision; used only by fusions with per-FM predictions (late_*)
+contrastive_weight: 0.1   # cross-FM contrastive loss; used only if model.contrastive.enabled
+deterministic: true
+diagnostics: false        # true: also log risk_std / loss_best_scale (ranking vs scale)

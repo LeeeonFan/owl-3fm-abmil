@@ -1,0 +1,27 @@
+# OWL challenge: biochemical recurrence after prostatectomy (right-censored).
+name: owl_bcr
+type: survival
+manifest: ${paths.manifests_root}/downstream/owl.csv
+filters: {}
+columns:
+  patient_id: patient_id
+  slide_id: slide_id
+  split: split
+  exclude: exclude_reason
+  image: image_uri
+label_columns:
+  time: time_years
+  event: event
+regions:
+  tissue:
+    source: tiff_mask    # registered region source (later: sam3)
+    args:
+      mask_dir: ${paths.datasets_root}/owl/tissue_masks
+      mask_suffix: _tissue.tif
+time_unit: years
+eval_times: [1, 2, 3, 5]
+cv:
+  source_split: train
+  n_folds: 5
+  seed: 42
+  folds_file: ${paths.outputs_root}/splits/owl_bcr/train_cv5_seed42.csv

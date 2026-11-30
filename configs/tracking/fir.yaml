@@ -1,0 +1,7 @@
+# Cluster runs: always recorded (online, falls back to offline; fails if neither works).
+mode: online
+required: true
+project: ${oc.env:WANDB_PROJECT,path-fm-fusion}
+entity: ${oc.env:WANDB_ENTITY,null}
+tags: []
+run_name: null    # readable wandb name for a CV run (set by the search per trial)

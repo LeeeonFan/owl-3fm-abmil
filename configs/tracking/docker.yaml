@@ -1,0 +1,7 @@
+# Submission container: no network; tracking is off and must never raise.
+mode: disabled
+required: false
+project: null
+entity: null
+tags: []
+run_name: null    # readable wandb name for a CV run (set by the search per trial)

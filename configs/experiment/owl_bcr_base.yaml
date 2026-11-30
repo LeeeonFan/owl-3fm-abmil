@@ -1,0 +1,12 @@
+# Base experiment for OWL BCR on Fir.
+defaults:
+  paths: fir
+  task: owl_bcr
+  tracking: fir
+  tiling: mpp0.5_ps224
+  extraction: default
+  data: default
+  model: abmil_virchow2
+  train: default
+
+seed: 42

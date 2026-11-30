@@ -1,0 +1,28 @@
+# Linear-probe fusion baseline with the discrete-time survival loss (NLL, losses below): no adapter (identity), mean pooling,
+# no contrastive. S1: the three single FMs. S3: concat / late_mean / late_learned on all
+# three FMs (fusion_fms; S2 skipped). Used by configs/grid/fb_s1_nll.yaml and fb_s3_nll.yaml.
+#
+# lr: one value at a time, never changed automatically (auto_extend: false).
+# "replicate:=fb" (base override) is a hashed config key: these trials get their own run
+# directories, so earlier runs with the same settings are neither reused nor overwritten.
+fms: [virchow2, uni2h, hoptimus1]
+aggregators:
+  - {name: mean}
+fusion_fms: [virchow2, uni2h, hoptimus1]
+fusions:
+  - {name: concat}          # per-FM mean features concatenated -> one linear NLL head
+  - {name: late_mean}       # one linear NLL head per FM, outputs averaged
+  - {name: late_learned}    # one linear NLL head per FM, learned weights
+contrastive: [false]
+losses:
+  - {type: survival_nll, n_bins: 4, alpha: 0.0}   # discrete-time NLL -> nll_surv head
+lr:
+  grid: [1.0e-4]
+  bounds: [1.0e-6, 1.0e-2]
+  factor: 3.0
+  extend_edges: false
+  auto_extend: false
+hparams: {}
+defaults:
+  train.lr: 1.0e-4          # = configs/train/default.yaml
+  train.weight_decay: 1.0e-2   # = configs/train/default.yaml

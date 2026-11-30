@@ -1,0 +1,8 @@
+# Three FMs, gated ABMIL per branch, fusion: late_learned.
+fms: [virchow2, uni2h, hoptimus1]
+adapter: {name: linear, dim: 256, dropout: 0.25}
+aggregator: {name: gated_abmil, hidden: 128, dropout: 0.25}
+fusion: {name: late_learned}
+patient_pool: {name: mean}
+head: {name: identity}
+contrastive: {enabled: false, dim: 128, temperature: 0.1}

@@ -1,0 +1,17 @@
+# Interpretable staged search policy (no LLM). Edit in place; changes are
+# tracked in git and each search records the commit and the content hash.
+name: staged_rules
+metric: best/val_c_index      # per-fold value from fold<k>/result.json; mean and SE over folds
+higher_is_better: true
+rule: one_se
+stages: [S1, S1b, S2, S3, S3b, S4]   # a search can start with a prefix and be extended stage by stage
+simplicity:                    # simplest first; used to break 1-SE ties
+  aggregator: [mean, gated_abmil, gated_abmil+aem, acmil, transmil, dsmil, clam_sb, dtfd_mil, rrt_mil, panther, patch_gcn, wikg]
+  fusion: [concat, late_mean, late_learned, early_concat, cross_attn, tile_moe]
+  head: [cox, nll_surv, cox_rank]
+  loss: [survival_nll, survival]   # S1b ties: NLL (current baseline) before Cox
+max_trials: 150
+max_failures_per_trial: 2      # a trial is re-run once after a (typically infrastructure) failure
+max_concurrent_trials: 4       # trial jobs running at once (SLURM dependency chains); 0 = no limit
+extra:
+  s3b_top_k: 2                 # S3b crosses the top-k aggregators with the top-k fusions

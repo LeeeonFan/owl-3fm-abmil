@@ -1,0 +1,41 @@
+# Search space. Entries must match the base model config exactly where they
+# coincide, so identical trials hash identically and are reused.
+# History of this file is in git; every search records the commit it used.
+fms: [virchow2, uni2h, hoptimus1]
+aggregators:
+  - {name: gated_abmil, hidden: 128, dropout: 0.25}
+  - {name: mean}
+  - {name: gated_abmil, hidden: 128, dropout: 0.25, entropy_weight: 0.1}       # AEM (MICCAI 2025)
+  - {name: acmil, hidden: 128, n_token: 5, n_masked_patch: 10, mask_drop: 0.6}  # ACMIL (ECCV 2024)
+fusions:
+  - {name: concat}
+  - {name: late_mean}
+  - {name: late_learned}
+  - {name: early_concat}
+  - {name: cross_attn, layers: 1, heads: 4, dropout: 0.1}
+  - {name: tile_moe, router_hidden: 64, temperature: 1.0, balance_weight: 0.01, fm_dropout: 0.1}
+contrastive: [false, true]
+# losses (task settings; each picks its head): the first from S1 on, S1b compares them
+losses:
+  - {type: survival_nll, n_bins: 4, alpha: 0.0}   # discrete-time NLL -> nll_surv head
+  - {type: survival}                              # Cox partial likelihood -> cox head
+
+# Learning rate, tuned per candidate in S1-S3b: start on the grid, extend by
+# `factor` while the best healthy lr is on an edge, never beyond `bounds`.
+lr:
+  grid: [1.0e-5, 3.0e-5, 1.0e-4]   # at 1e-4 the val-loss improvement happens within ~1 epoch (lr_too_high)
+  bounds: [1.0e-6, 1.0e-3]
+  factor: 3.0
+
+# S4: model-specific settings, tuned last on the selected configuration.
+hparams:
+  model.adapter.dim: [128, 256]
+  model.adapter.dropout: [0.1, 0.25, 0.5]
+  data.train_tiles: [4000, 8000]
+
+# Values in the base config (configs/train/default.yaml, model/*, data/default.yaml).
+defaults:
+  train.lr: 1.0e-4
+  model.adapter.dim: 256
+  model.adapter.dropout: 0.25
+  data.train_tiles: 8000

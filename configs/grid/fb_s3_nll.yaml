@@ -1,0 +1,21 @@
+# Fusion baseline (S3) with the discrete-time survival likelihood: all three FMs, linear probe
+# (identity adapter, mean pooling), concat / late_mean / late_learned, NLL with 4 bins from the
+# training-fold event-time quartiles, alpha 0, lr 3e-4 (as the single-FM NLL runs).
+# One job runs the three fusions one after another on the shared three-FM cache.
+#   python scripts/grid.py write|submit --grid configs/grid/fb_s3_nll.yaml
+search_id: fb
+stage: S3
+experiment: owl_bcr_base
+space: configs/search/space_fusion_baseline_nll.yaml
+base_overrides: ["model.adapter:={name: identity}", "replicate:=fb"]   # loss: from the space (losses)
+fms:
+  - [virchow2, uni2h, hoptimus1]
+fusions:
+  - {name: concat}
+  - {name: late_mean}
+  - {name: late_learned}
+grid:
+  train.lr: [3.0e-4]
+gpu: nvidia_h100_80gb_hbm3_2g.20gb:1      # three-FM GPU memory not measured yet (estimate 6-8 GiB)
+cpus: 6                                    # measured single-FM use 2-3 CPUs on average (5 folds)
+time_per_config_min: 60                    # three-FM time not measured yet (estimate 30-45 min)

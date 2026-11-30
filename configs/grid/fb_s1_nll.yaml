@@ -1,0 +1,13 @@
+# Single-FM linear probe with the discrete-time survival likelihood (NLL, 4 bins from the
+# training-fold event-time quartiles, alpha 0), identity adapter, mean pooling, lr 3e-4, wd 1e-2.
+#   python scripts/grid.py write|submit --grid configs/grid/fb_s1_nll.yaml
+search_id: fb
+stage: S1
+experiment: owl_bcr_base
+space: configs/search/space_fusion_baseline_nll.yaml
+base_overrides: ["model.adapter:={name: identity}", "replicate:=fb"]   # loss: from the space (losses)
+fms: [virchow2, uni2h, hoptimus1]
+grid:
+  train.lr: [3.0e-4]
+gpu: nvidia_h100_80gb_hbm3_1g.10gb:1
+time_per_config_min: 45

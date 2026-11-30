@@ -1,0 +1,8 @@
+# How features are computed from tiles (does not change which tiles exist).
+encoders: [virchow2, uni2h, hoptimus1]
+subset: budget           # budget: only tiles used by training/eval (data.min_tissue_frac +
+                         # data.eval_tile_budget); all: every tile of the tiling
+batch_size: 256
+num_workers: 14          # tile-reading processes per GPU job
+precision: fp16          # autocast dtype and storage dtype of features
+resize_interpolation: bicubic

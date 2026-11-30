@@ -1,0 +1,9 @@
+# How tiles are cut. Changing anything here produces a new tiling_id, i.e. a
+# separate feature set; existing features are never overwritten.
+target_mpp: 0.5          # microns per pixel of the tiles fed to the FMs (~20x)
+tile_size: 224           # output tile edge in pixels
+stride: 224              # = tile_size -> non-overlapping grid
+min_tissue_frac: 0.10    # extraction-time floor; tissue_frac is stored per tile
+                         # and filtered again at training time (data.min_tissue_frac)
+slide_mpp: null          # override level-0 mpp if the file metadata is wrong
+region: ${task.regions.tissue}   # which mask defines tissue; dataset-specific, set in the task config

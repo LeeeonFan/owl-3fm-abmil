@@ -1,0 +1,5 @@
+# How stored features are used for training and inference.
+min_tissue_frac: 0.25     # drop tiles below this tissue fraction (searchable)
+eval_tile_budget: 16000   # deterministic, spatially uniform tiles per slide for eval/deploy
+train_tiles: 8000         # seeded random subset of the budget tiles per slide and epoch
+preload: true             # load the feature cache into RAM at job start
